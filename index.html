@@ -11,8 +11,32 @@ html,body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none
 body{font-family:Fredoka,sans-serif;color:#fff;text-align:center}
 #app{position:fixed;top:0;left:0;width:100%;height:100vh;height:100dvh;overflow:hidden;background:linear-gradient(#23307a,#7a6fd0 60%,#ffb3d4)}
 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
-.page{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:calc(env(safe-area-inset-top) + 10px) 22px calc(env(safe-area-inset-bottom) + 14px);opacity:0;visibility:hidden;transform:scale(1.15);transition:.7s}
-.page.on{opacity:1;visibility:visible;transform:none}
+.page{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;padding:calc(env(safe-area-inset-top) + 10px) 22px calc(env(safe-area-inset-bottom) + 14px);opacity:0;visibility:hidden;transform:scale(1.12);transition:opacity .9s ease,transform .9s cubic-bezier(.22,1,.36,1),visibility .9s}
+.page.on{opacity:1;visibility:visible;transform:scale(1)}
+
+/* Halaman 0: zoom-to-fade tanpa balik lagi */
+#page0{transition:opacity 1.1s ease,visibility 1.1s}
+#page0 .hero-text{transition:transform 1.15s cubic-bezier(.22,1,.36,1),opacity .95s ease}
+#page0 .fade-sub{transition:opacity .65s ease,transform .65s ease}
+#page0.zoom{opacity:0;visibility:hidden}
+#page0.zoom .hero-text{transform:scale(2.1) translateY(-10vh);opacity:0}
+#page0.zoom .globe{transform:scale(5.5);opacity:0}
+#page0.zoom .fade-sub{opacity:0;transform:scale(.9)}
+
+/* Halaman 1: fade in sambil zoom masuk secara smooth */
+#page1{transform:scale(.76);opacity:0;visibility:hidden;transition:transform 1.35s cubic-bezier(.22,1,.36,1),opacity 1.2s ease,visibility 1.2s}
+#page1.on{transform:scale(1);opacity:1;visibility:visible}
+
+/* Overlay kabut embun es */
+#frost{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.55),rgba(210,235,255,.42) 45%,rgba(255,220,240,.38));-webkit-backdrop-filter:blur(18px) saturate(1.15);backdrop-filter:blur(18px) saturate(1.15);overflow:hidden;transition:opacity .6s ease}
+#frostCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#frost.wiping{pointer-events:none}
+#frost.wiping #wipeBtn,#frost.wiping .frost-tip{opacity:0;transform:scale(.85);transition:opacity .45s ease,transform .45s ease}
+#frost.gone{opacity:0;visibility:hidden;pointer-events:none}
+#wipeBtn{position:relative;z-index:2;width:86px;height:86px;padding:0;border-radius:50%;font-size:38px;display:grid;place-items:center;background:rgba(255,255,255,.32);border:3px solid rgba(255,255,255,.9);box-shadow:0 8px 30px rgba(35,48,122,.28),inset 0 0 18px rgba(255,255,255,.55);animation:wave 1.8s ease-in-out infinite;cursor:pointer}
+.frost-tip{position:relative;z-index:2;font-size:15px;font-weight:700;color:#fff;text-shadow:0 2px 8px rgba(35,48,122,.55);letter-spacing:.3px}
+@keyframes wave{0%,100%{transform:rotate(0deg) scale(1)}20%{transform:rotate(14deg) scale(1.06)}40%{transform:rotate(-10deg) scale(1.04)}60%{transform:rotate(12deg) scale(1.06)}80%{transform:rotate(-6deg) scale(1.02)}}
+
 h1,h2{font:400 clamp(24px,7.5vw,36px)/1.5 Pacifico,cursive;text-shadow:0 3px 0 #d9468c}
 .out{font:700 clamp(26px,9vw,42px)/1.1 Fredoka;color:transparent;-webkit-text-stroke:1.5px #fff;filter:drop-shadow(0 0 6px #ff5fa8)}
 button{font:700 17px Fredoka;color:#fff;background:#ff5fa8;border:3px solid #fff;border-radius:40px;padding:11px 26px;box-shadow:0 5px 0 #b9317a;z-index:10}
@@ -20,10 +44,9 @@ button:active{transform:translateY(4px);box-shadow:none}
 .gif{height:min(13vh,100px)}
 .hide{visibility:hidden}
 
-.globe{position:relative;width:min(72vw,38vh);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff9,#bfe0ff55 35%,#ff9fd055);border:4px solid #ffc4e1;box-shadow:0 0 40px #ff8cc6;transition:1s}
+.globe{position:relative;width:min(72vw,38vh);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff9,#bfe0ff55 35%,#ff9fd055);border:4px solid #ffc4e1;box-shadow:0 0 40px #ff8cc6;transition:transform 1.2s cubic-bezier(.22,1,.36,1),opacity 1.05s ease}
 .globe:after{content:"";position:absolute;left:12%;right:12%;bottom:-13%;height:19%;background:linear-gradient(#ff77b7,#d9468c);border-radius:20% 20% 45% 45%;border-bottom:4px solid gold}
 .globe svg{position:absolute;inset:4%;width:92%;height:92%;border-radius:50%}
-.zoom .globe{transform:scale(5);opacity:0}
 
 #world{position:absolute;inset:0;perspective:700px;perspective-origin:50% 20%;z-index:2}
 #ring{position:absolute;left:50%;top:54%;transform-style:preserve-3d}
@@ -76,21 +99,36 @@ button:active{transform:translateY(4px);box-shadow:none}
 @keyframes wipe{to{width:360px}}
 .heart{position:absolute;bottom:12%;z-index:8;pointer-events:none;animation:up 2.6s ease-out forwards}
 @keyframes up{0%{transform:scale(.3)}50%{translate:var(--x) -35vh;transform:scale(1.2)}100%{translate:calc(var(--x)*-.5) -75vh;opacity:0}}
-@media(prefers-reduced-motion:reduce){.env{animation:none}}
+@media(prefers-reduced-motion:reduce){.env,#wipeBtn{animation:none}}
 </style>
 </head>
 <body>
 <div id="app">
 <canvas id="snow"></canvas>
 
-<section class="page on">
-  <div><div class="out">25 . 12 . 2026</div><h1>Ada kejutan buat kamu</h1></div>
+<!-- Overlay kabut embun es awal -->
+<div id="frost">
+  <canvas id="frostCanvas"></canvas>
+  <button id="wipeBtn" onclick="clearFrost()" aria-label="Hapus embun">👋</button>
+  <p class="frost-tip">Ketuk untuk menghapus embun</p>
+</div>
+
+<!-- Audio loop (bgm2 stream langsung via <audio>, lainnya di-preload berurutan ke Blob URL) -->
+<audio id="bgm1" loop preload="none"></audio>
+<audio id="bgm2" loop preload="auto"></audio>
+<audio id="bgm3" loop preload="none"></audio>
+<audio id="bgm4" loop preload="none"></audio>
+<audio id="bgm5" loop preload="none"></audio>
+<audio id="bgm6" loop preload="none"></audio>
+
+<section class="page on" id="page0">
+  <div class="hero-text"><div class="out">25 . 12 . 2026</div><h1>Ada kejutan buat kamu</h1></div>
   <div class="globe" id="globe"></div>
-  <p>Step a little closer…</p>
-  <button onclick="enter()">Ayo Lihat ❄️</button>
+  <p class="fade-sub">Step a little closer…</p>
+  <button class="fade-sub" onclick="enter()">Ayo Lihat ❄️</button>
 </section>
 
-<section class="page">
+<section class="page" id="page1">
   <div id="world"><div id="ring"></div></div>
   <div class="top"><h2>Ini Istana Salju Buatmu</h2><p>Jangan lupa klik kadonya yaa... 🎁</p></div>
   <div style="flex:1"></div>
@@ -101,7 +139,7 @@ button:active{transform:translateY(4px);box-shadow:none}
   <h2>Happy birthday,<br>💕Erna Azalea💕</h2>
   <div class="book"><div class="sheet"></div><div id="popup"></div></div>
   <img class="gif" src="https://media.tenor.com/1hePhNN7SesAAAAj/friday.gif" alt="">
-  <button onclick="go(3)">Lihat Pesan 💌</button>
+  <button onclick="openLetter()">Lihat Pesan 💌</button>
 </section>
 
 <section class="page">
@@ -114,7 +152,7 @@ button:active{transform:translateY(4px);box-shadow:none}
 <section class="page">
   <div><h2>Tiup lilinnya</h2><p id="left">Berdoa dulu, lalu ketuk apinya satu per satu</p></div>
   <div class="cake" id="cake"></div>
-  <button id="toSpin" class="hide" onclick="go(5)">Ini Kado Untukmu🎡</button>
+  <button id="toSpin" class="hide" onclick="goCakeGift()">Ini Kado Untukmu🎡</button>
 </section>
 
 <section class="page">
@@ -146,10 +184,174 @@ button:active{transform:translateY(4px);box-shadow:none}
 const GIFT_LINK='https://www.binance.com/';   // link Binance Gift kamu
 const WA_LINK='https://wa.me/62856000000';    // nomor WA kamu
 
+const AUDIO_TRACKS={
+  bgm1:'https://cdn.pixabay.com/audio/2022/03/24/audio_434ab20f89.mp3',
+  bgm2:'https://dc628.4shared.com/img/nVizvUwjfa/6108256b/dlink__2Fdownload_2FnVizvUwjfa_2FLagu_5Fpendek_5F30_5Fdetik_5FSELAMAT_5FU.mp3_3Fsbsr_3D6d1a4be508c691762703863795adfd81b9d_26bip_3DMTE0LjQuNzkuNzc_26lgfp_3D52_26bip_3DMTE0LjQuNzkuNzc/preview.mp3',
+  bgm3:'https://cdn.pixabay.com/audio/2026/12/22/audio_6867b00afb.mp3',
+  bgm4:'https://cdn.pixabay.com/audio/2026/11/12/audio_60227ac87b.mp3',
+  bgm5:'https://cdn.pixabay.com/audio/2024/06/22/audio_67de33d7b6.mp3',
+  bgm6:'https://cdn.pixabay.com/audio/2022/03/09/audio_4cf84600d4.mp3'
+};
+const AUDIO_ORDER=['bgm1','bgm2','bgm3','bgm4','bgm5','bgm6'];
+const DIRECT_STREAM_IDS=new Set(['bgm2']);
+
 const $=id=>document.getElementById(id), pages=document.querySelectorAll('.page');
-let cur=0;
-function go(n){pages[cur].classList.remove('on','zoom');pages[cur=n].classList.add('on')}
-function enter(){pages[0].classList.add('zoom');setTimeout(()=>go(1),900)}
+let cur=0, preloadStarted=false, activeTrackId=null;
+const blobCache=new Map();
+
+for(const id of AUDIO_ORDER){
+  const el=$(id);
+  el.preload=DIRECT_STREAM_IDS.has(id)?'auto':'none';
+  el.src=AUDIO_TRACKS[id];
+}
+
+async function preloadTracksSequentially(){
+  if(preloadStarted)return;
+  preloadStarted=true;
+  for(const id of AUDIO_ORDER){
+    const el=$(id);
+    if(DIRECT_STREAM_IDS.has(id)){
+      el.preload='auto';
+      el.load();
+      continue;
+    }
+    try{
+      const res=await fetch(AUDIO_TRACKS[id],{cache:'force-cache'});
+      if(!res.ok)throw new Error('HTTP '+res.status);
+      const blob=await res.blob();
+      const objUrl=URL.createObjectURL(blob);
+      blobCache.set(id,objUrl);
+      if(activeTrackId!==id){
+        el.src=objUrl;
+        el.load();
+      }
+    }catch(_){
+      el.preload='auto';
+      el.load();
+    }
+  }
+}
+
+function playTrack(targetId){
+  activeTrackId=targetId;
+  for(const id of AUDIO_ORDER){
+    const el=$(id);
+    if(id===targetId){
+      const desiredSrc=DIRECT_STREAM_IDS.has(id)
+        ? AUDIO_TRACKS[id]
+        : (blobCache.get(id)||AUDIO_TRACKS[id]);
+      if(el.src!==desiredSrc){
+        el.src=desiredSrc;
+        el.load();
+      }
+      try{el.currentTime=0}catch(_){}
+      const p=el.play();
+      if(p&&p.catch){
+        p.catch(()=>{
+          if(el.src!==AUDIO_TRACKS[id]){
+            el.src=AUDIO_TRACKS[id];
+            el.load();
+            el.play().catch(()=>{});
+          }
+        });
+      }
+    }else if(!el.paused){
+      el.pause();
+    }
+  }
+}
+
+function go(n){
+  pages[cur].classList.remove('on');
+  if(cur!==0)pages[cur].classList.remove('zoom');
+  pages[cur=n].classList.add('on');
+  if(n===6)playTrack('bgm5');
+}
+function enter(){
+  const p0=pages[0];
+  if(p0.classList.contains('zoom'))return;
+  p0.classList.add('zoom');
+  setTimeout(()=>{
+    p0.classList.remove('on');
+    cur=1;
+    pages[1].classList.add('on');
+  },750);
+}
+function openLetter(){
+  playTrack('bgm2');
+  go(3);
+}
+function goCakeGift(){
+  playTrack('bgm4');
+  go(5);
+}
+
+// Efek kabut embun es + animasi usap otomatis santai
+const frost=$('frost'), fc=$('frostCanvas'), fcx=fc.getContext('2d');
+let FW=0, FH=0, frostWiped=false;
+function drawFrostLayer(){
+  FW=fc.width=innerWidth;
+  FH=fc.height=frost.clientHeight||innerHeight;
+  fcx.globalCompositeOperation='source-over';
+  fcx.clearRect(0,0,FW,FH);
+  const g=fcx.createLinearGradient(0,0,FW,FH);
+  g.addColorStop(0,'rgba(240,248,255,0.72)');
+  g.addColorStop(0.5,'rgba(215,236,255,0.62)');
+  g.addColorStop(1,'rgba(255,228,242,0.65)');
+  fcx.fillStyle=g;
+  fcx.fillRect(0,0,FW,FH);
+  for(let i=0;i<180;i++){
+    const x=Math.random()*FW, y=Math.random()*FH, r=1+Math.random()*4;
+    fcx.fillStyle=`rgba(255,255,255,${0.18+Math.random()*0.32})`;
+    fcx.beginPath();fcx.arc(x,y,r,0,7);fcx.fill();
+  }
+}
+drawFrostLayer();
+addEventListener('resize',()=>{if(!frostWiped)drawFrostLayer()});
+
+function clearFrost(){
+  if(frostWiped)return;
+  frostWiped=true;
+  playTrack('bgm1');
+  preloadTracksSequentially();
+  frost.classList.add('wiping');
+
+  const duration=2100;
+  const start=performance.now();
+  const radius=Math.max(FW,FH)*0.22;
+  fcx.globalCompositeOperation='destination-out';
+
+  (function wipeStep(now){
+    const t=Math.min((now-start)/duration,1);
+    const ease=t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+    const bands=4;
+    const seg=ease*bands;
+    const row=Math.min(Math.floor(seg),bands-1);
+    const local=seg-row;
+    const dir=row%2===0?local:1-local;
+    const x=dir*(FW+radius*0.6)-radius*0.3;
+    const y=((row+0.5)/bands)*FH+Math.sin(t*Math.PI*6)*18;
+
+    const rg=fcx.createRadialGradient(x,y,radius*0.2,x,y,radius);
+    rg.addColorStop(0,'rgba(0,0,0,1)');
+    rg.addColorStop(0.65,'rgba(0,0,0,0.85)');
+    rg.addColorStop(1,'rgba(0,0,0,0)');
+    fcx.fillStyle=rg;
+    fcx.beginPath();fcx.arc(x,y,radius,0,7);fcx.fill();
+
+    const blurVal=Math.max(0,18*(1-ease));
+    frost.style.backdropFilter=`blur(${blurVal}px) saturate(${1.15-0.15*ease})`;
+    frost.style.webkitBackdropFilter=`blur(${blurVal}px) saturate(${1.15-0.15*ease})`;
+    frost.style.background=`rgba(235,245,255,${0.32*(1-ease)})`;
+
+    if(t<1){
+      requestAnimationFrame(wipeStep);
+    }else{
+      frost.classList.add('gone');
+      setTimeout(()=>{frost.style.display='none'},650);
+    }
+  })(start);
+}
 
 // salju + confetti
 const cv=$('snow'),cx=cv.getContext('2d');
@@ -173,7 +375,7 @@ const castle=`<svg viewBox="0 0 120 140">${tower(8,70,24)+tower(88,70,24)+tower(
 $('globe').innerHTML=`<svg viewBox="0 0 200 200"><path fill="#fff" d="M0 160q100-45 200 0v40H0z"/><svg x="50" y="45" width="100" height="120">${castle}</svg><svg x="15" y="95" width="50" height="75">${tree}</svg><svg x="140" y="95" width="50" height="75">${tree}</svg></svg>`;
 $('popup').innerHTML=[[castle,'22%','56%','90%',0],[tree,'0','26%','55%',.3],[tree,'74%','26%','55%',.5]].map(([s,l,w,h,d])=>`<div class="pop" style="left:${l};width:${w};height:${h};transition-delay:${d+.4}s">${s.replace('<svg ','<svg width="100%" height="100%" preserveAspectRatio="xMidYMax meet" ')}</div>`).join('');
 
-// dunia 360: pohon & kado mengorbit seperti bulan (sisi kado tetap), tanpa pohon tumpang tindih di posisi kado
+// dunia 360
 const ring=$('ring');
 let rot=0, drag=null, moved=0, autoPauseUntil=0, lastT=performance.now();
 const objs=[[castle,0,0,1.6]];
@@ -228,10 +430,13 @@ const slides=[
  ['Naaah..','Sekarang tiup lilinnya dulu 🎂']];
 let s=0;
 function show(){const c=$('card');c.classList.remove('slide');void c.offsetWidth;c.innerHTML=`<h3>${slides[s][0]}</h3><p>${slides[s][1]}</p>`;c.classList.add('slide')}
-function nextSlide(){if(s<slides.length-1){s++;show()}else go(4)}
+function nextSlide(){
+  if(s<slides.length-1){s++;show()}
+  else{playTrack('bgm3');go(4)}
+}
 show();
 
-// lilin: koordinat ujung sumbu pada kue_ultah.png (1024x1024)
+// lilin
 let lit=7;
 [[295,253],[328,182],[404,144],[512,124],[614,142],[695,178],[727,253]].forEach(([x,y])=>{
   const f=document.createElement('div');f.className='flame';f.style.left=x/10.24+'%';f.style.top=(y+6)/10.24+'%';
@@ -240,7 +445,7 @@ let lit=7;
     if(!lit){confetti();$('toSpin').classList.remove('hide')}};
   $('cake').appendChild(f)});
 
-// roulette: selalu Binance Gift
+// roulette
 ['Hug 1000x','Gofood','Cip Payfun','Kiss 1000x','Binance Gift'].forEach((t,i)=>{
   $('wheel').insertAdjacentHTML('beforeend',`<span style="transform:rotate(${i*72+36-90}deg)"><b>${t}&nbsp;</b></span>`)});
 function spin(){
@@ -252,6 +457,7 @@ function spin(){
 let opened=false;
 function openEnv(){
   if(opened)return;opened=true;$('env').classList.add('open');confetti();
+  playTrack('bgm6');
   window.open(GIFT_LINK,'_blank');
   setTimeout(()=>go(7),900)}
 
