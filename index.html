@@ -25,14 +25,15 @@ button:active{transform:translateY(4px);box-shadow:none}
 .globe svg{position:absolute;inset:4%;width:92%;height:92%;border-radius:50%}
 .zoom .globe{transform:scale(5);opacity:0}
 
-#world{position:absolute;inset:0;perspective:700px;perspective-origin:50% 20%}
-#ring{position:absolute;left:50%;top:56%;transform-style:preserve-3d}
+#world{position:absolute;inset:0;perspective:700px;perspective-origin:50% 20%;z-index:2}
+#ring{position:absolute;left:50%;top:54%;transform-style:preserve-3d}
 .obj{position:absolute;width:120px;height:170px;left:-60px;top:-170px}
 .obj svg{width:100%;height:100%}
 #gift{position:absolute;width:110px;height:110px;left:-55px;top:-110px;transform-style:preserve-3d}
 #gift i{position:absolute;inset:0;background:linear-gradient(90deg,#ff77b7 42%,#fff 42% 58%,#ff77b7 58%);border:2px solid #d9468c}
 #gift b{position:absolute;font-size:50px;left:28px;top:-48px}
 .top{position:relative;z-index:5;pointer-events:none}
+.bubu-under-gift{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 12vh);transform:translateX(-50%);z-index:6;pointer-events:none;height:min(12vh,92px)}
 
 .book{position:relative;width:min(84vw,330px);height:min(44vh,330px);perspective:800px}
 .sheet{position:absolute;left:0;right:0;bottom:0;height:32%;background:linear-gradient(90deg,#fff 48%,#ecc 50%,#fff 52%);border-radius:8px;transform:perspective(500px) rotateX(48deg);border-bottom:7px solid #d9468c}
@@ -53,7 +54,7 @@ button:active{transform:translateY(4px);box-shadow:none}
 
 .wheelbox{position:relative;width:min(84vw,44vh)}
 .wheelbox:before{content:"▼";position:absolute;left:50%;top:-22px;transform:translateX(-50%);font-size:32px;color:gold;z-index:2}
-#wheel{position:relative;aspect-ratio:1;border-radius:50%;border:8px solid #fff;background:conic-gradient(#ff5fa8 0 72deg,#b58cff 0 144deg,#ff9f68 0 216deg,#4fc3f7 0 288deg,#e53935 0);transition:transform 5s cubic-bezier(.15,.8,.1,1)}
+#wheel{position:relative;aspect-ratio:1;border-radius:50%;border:8px solid #fff;background:conic-gradient(#ff5fa8 0 72deg,#b58cff 0 144deg,#ff9f68 0 216deg,#4fc3f7 0 288deg,#e53935 0);transition:transform 10s cubic-bezier(.15,.8,.1,1)}
 #wheel span{position:absolute;left:50%;top:50%;width:42%;transform-origin:0 0;font-weight:700;font-size:clamp(12px,3.6vw,16px);text-align:right}
 #wheel span b{display:block;translate:0 -50%}
 
@@ -86,21 +87,21 @@ button:active{transform:translateY(4px);box-shadow:none}
   <div><div class="out">25 . 12 . 2026</div><h1>Ada kejutan buat kamu</h1></div>
   <div class="globe" id="globe"></div>
   <p>Step a little closer…</p>
-  <button onclick="enter()">Mendekat ❄️</button>
+  <button onclick="enter()">Ayo Lihat ❄️</button>
 </section>
 
 <section class="page">
   <div id="world"><div id="ring"></div></div>
-  <div class="top"><h2>Istana salju kamu</h2><p>Geser untuk keliling 360°, lalu ketuk kado pink 🎁</p></div>
-  <img class="gif top" src="https://media.tenor.com/5cF62CYUbygAAAAj/bubu-dudu-sseeyall.gif" alt="">
-  <div style="height:40vh"></div>
+  <div class="top"><h2>Ini Istana Salju Buatmu</h2><p>Jangan lupa klik kadonya yaa... 🎁</p></div>
+  <div style="flex:1"></div>
+  <img class="gif bubu-under-gift" src="https://media.tenor.com/5cF62CYUbygAAAAj/bubu-dudu-sseeyall.gif" alt="">
 </section>
 
 <section class="page">
-  <h2>Happy birthday,<br>Erna Azalea</h2>
+  <h2>Happy birthday,<br>💕Erna Azalea💕</h2>
   <div class="book"><div class="sheet"></div><div id="popup"></div></div>
   <img class="gif" src="https://media.tenor.com/1hePhNN7SesAAAAj/friday.gif" alt="">
-  <button onclick="go(3)">Baca suratku 💌</button>
+  <button onclick="go(3)">Lihat Pesan 💌</button>
 </section>
 
 <section class="page">
@@ -113,7 +114,7 @@ button:active{transform:translateY(4px);box-shadow:none}
 <section class="page">
   <div><h2>Tiup lilinnya</h2><p id="left">Berdoa dulu, lalu ketuk apinya satu per satu</p></div>
   <div class="cake" id="cake"></div>
-  <button id="toSpin" class="hide" onclick="go(5)">Ambil hadiahmu 🎡</button>
+  <button id="toSpin" class="hide" onclick="go(5)">Ini Kado Untukmu🎡</button>
 </section>
 
 <section class="page">
@@ -172,32 +173,59 @@ const castle=`<svg viewBox="0 0 120 140">${tower(8,70,24)+tower(88,70,24)+tower(
 $('globe').innerHTML=`<svg viewBox="0 0 200 200"><path fill="#fff" d="M0 160q100-45 200 0v40H0z"/><svg x="50" y="45" width="100" height="120">${castle}</svg><svg x="15" y="95" width="50" height="75">${tree}</svg><svg x="140" y="95" width="50" height="75">${tree}</svg></svg>`;
 $('popup').innerHTML=[[castle,'22%','56%','90%',0],[tree,'0','26%','55%',.3],[tree,'74%','26%','55%',.5]].map(([s,l,w,h,d])=>`<div class="pop" style="left:${l};width:${w};height:${h};transition-delay:${d+.4}s">${s.replace('<svg ','<svg width="100%" height="100%" preserveAspectRatio="xMidYMax meet" ')}</div>`).join('');
 
-// dunia 360
-const ring=$('ring');let rot=0,drag=null,moved=0;
+// dunia 360: pohon & kado mengorbit seperti bulan (sisi kado tetap), tanpa pohon tumpang tindih di posisi kado
+const ring=$('ring');
+let rot=0, drag=null, moved=0, autoPauseUntil=0, lastT=performance.now();
 const objs=[[castle,0,0,1.6]];
-for(let i=1;i<8;i++)objs.push([tree,i*45,170,1]);
+for(const a of [55,105,145,215,255,305])objs.push([tree,a,170,1]);
 const els=objs.map(([s,a,r,k])=>{const d=document.createElement('div');d.className='obj';d.innerHTML=s;ring.appendChild(d);return{d,a,r,k}});
 const gift=document.createElement('div');gift.id='gift';
 gift.innerHTML=['rotateY(0deg)','rotateY(90deg)','rotateY(180deg)','rotateY(270deg)','rotateX(90deg)'].map(t=>`<i style="transform:${t} translateZ(55px)"></i>`).join('')+'<b>🎀</b>';
 ring.appendChild(gift);
+
 function place(){
   ring.style.transform=`rotateY(${rot}deg)`;
   for(const e of els)e.d.style.transform=`rotateY(${e.a}deg) translateZ(${e.r}px) rotateY(${-e.a-rot}deg) scale(${e.k})`;
-  gift.style.transform='translateZ(180px)';
+  gift.style.transform=`rotateY(180deg) translateZ(180px) rotateY(${-rot-180}deg)`;
 }
 place();
+
+(function autoSpin(now){
+  const dt=(now-lastT)/1000;
+  lastT=now;
+  if(cur===1 && drag===null && now>autoPauseUntil){
+    rot=(rot+18*dt)%360;
+    place();
+  }
+  requestAnimationFrame(autoSpin);
+})(performance.now());
+
 const world=$('world');
-world.onpointerdown=e=>{drag=e.clientX;moved=0;world.setPointerCapture(e.pointerId)};
-world.onpointermove=e=>{if(drag===null)return;const dx=e.clientX-drag;drag=e.clientX;moved+=Math.abs(dx);rot+=dx*.5;place()};
-world.onpointerup=e=>{drag=null;const g=gift.getBoundingClientRect();
-  if(moved<8&&Math.cos(rot*Math.PI/180)>0&&e.clientX>g.left-20&&e.clientX<g.right+20&&e.clientY>g.top-50&&e.clientY<g.bottom+20){confetti();setTimeout(()=>go(2),700)}};
+world.onpointerdown=e=>{drag=e.clientX;moved=0;autoPauseUntil=performance.now()+1800;world.setPointerCapture(e.pointerId)};
+world.onpointermove=e=>{
+  if(drag===null)return;
+  const dx=e.clientX-drag;
+  drag=e.clientX;
+  moved+=Math.abs(dx);
+  rot+=dx*.5;
+  autoPauseUntil=performance.now()+1800;
+  place();
+};
+world.onpointerup=e=>{
+  drag=null;
+  autoPauseUntil=performance.now()+1800;
+  const g=gift.getBoundingClientRect();
+  if(moved<8&&Math.cos(rot*Math.PI/180)<0&&e.clientX>g.left-20&&e.clientX<g.right+20&&e.clientY>g.top-50&&e.clientY<g.bottom+20){
+    confetti();setTimeout(()=>go(2),700);
+  }
+};
 
 // surat
 const slides=[
- ['Barakallahu fii umrik','Selamat ulang tahun, Erna Azalea sayang! Hari ini resmi jadi hari paling lucu sedunia, soalnya kamu lahir.'],
+ ['Barakallahu fii umrik','Selamat ulang tahun, Erna Azalea sayang!💕 Hari ini resmi bertambah usia.'],
  ['Doaku','Semoga Allah memberkahi umurmu, menjaga kesehatanmu, melapangkan rezekimu, dan menguatkan imanmu. Aamiin ya Rabbal ’alamin.'],
- ['Harapanku','Semoga semua cita-citamu dimudahkan, senyummu makin sering muncul, dan kita selalu saling menjaga dalam kebaikan.'],
- ['P.S.','Ngambek boleh, tapi jangan lama-lama ya. Sekarang tiup lilinnya dulu 🎂']];
+ ['Harapanku','Semoga semua cita-citamu dimudahkan, dikelilingi orang baik, senyummu makin sering muncul, dan kita selalu saling menjaga dalam kebaikan.'],
+ ['Naaah..','Sekarang tiup lilinnya dulu 🎂']];
 let s=0;
 function show(){const c=$('card');c.classList.remove('slide');void c.offsetWidth;c.innerHTML=`<h3>${slides[s][0]}</h3><p>${slides[s][1]}</p>`;c.classList.add('slide')}
 function nextSlide(){if(s<slides.length-1){s++;show()}else go(4)}
@@ -208,12 +236,12 @@ let lit=7;
 [[295,253],[328,182],[404,144],[512,124],[614,142],[695,178],[727,253]].forEach(([x,y])=>{
   const f=document.createElement('div');f.className='flame';f.style.left=x/10.24+'%';f.style.top=(y+6)/10.24+'%';
   f.onpointerdown=()=>{if(f.classList.contains('off'))return;f.classList.add('off');lit--;
-    $('left').textContent=lit?`Tinggal ${lit} lilin lagi`:'Yeay! Semoga doanya dikabulkan 🤲';
+    $('left').textContent=lit?`Tinggal ${lit} lilin lagi`:'Yeay! Semoga doanya dikabulkan, aamiin 🤲';
     if(!lit){confetti();$('toSpin').classList.remove('hide')}};
   $('cake').appendChild(f)});
 
 // roulette: selalu Binance Gift
-['Hug 1000x','Kiss 1000x','Gofood','Cip Payfun','Binance Gift'].forEach((t,i)=>{
+['Hug 1000x','Gofood','Cip Payfun','Kiss 1000x','Binance Gift'].forEach((t,i)=>{
   $('wheel').insertAdjacentHTML('beforeend',`<span style="transform:rotate(${i*72+36-90}deg)"><b>${t}&nbsp;</b></span>`)});
 function spin(){
   $('spinBtn').classList.add('hide');$('result').textContent='Deg-degan…';
@@ -234,7 +262,7 @@ function love(){
   for(let i=0;i<4;i++){const h=document.createElement('div');h.className='heart';h.textContent=['💗','💖','💕','🩷'][i];
     h.style.cssText=`left:${35+Math.random()*30}%;font-size:${24+Math.random()*24}px;animation-delay:${i*.1}s;--x:${Math.random()*120-60}px`;
     $('app').appendChild(h);setTimeout(()=>h.remove(),3200)}
-  if(++taps===7)$('love').textContent='💬 Chat aku sekarang'}
+  if(++taps===7)$('love').textContent='💬 Buka Chat'}
 </script>
 </body>
 </html>
